@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JGeoMatrix LLP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #071b2c;
+    --navy-2: #0b2940;
+    --navy-line: #1e3a52;
+    --teal: #006a66;
+    --cyan: #27c7d9;
+    --aqua: #5fd9d2;
+    --ink: #172b3a;
+    --muted: #64748b;
+    --light: #f7f9fc;
+    --border: #e2e8f0;
+    --pale: #b6c8df;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; color: var(--ink); background: var(--white); line-height: 1.5; }
+  a { text-decoration: none; color: inherit; }
+  img { max-width: 100%; display: block; }
+
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  .mono { font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: .75px; text-transform: uppercase; font-weight: 500; }
+  h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+  h1 { font-size: 52px; line-height: 60px; letter-spacing: -1px; font-weight: 700; }
+  h2 { font-size: 36px; line-height: 44px; letter-spacing: -0.5px; font-weight: 700; }
+  h3 { font-size: 20px; line-height: 28px; font-weight: 600; }
+  p { font-size: 16px; line-height: 26px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 15px; border: 1px solid transparent; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-outline-light { border-color: var(--pale); color: var(--light); padding: 13px 25px; background: transparent; }
+  .btn-outline-dark { border-color: var(--ink); color: var(--ink); padding: 13px 25px; background: transparent; }
+
+  /* Header */
+  header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  .nav { height: 80px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .logo { width: 48px; height: 48px; border-radius: 8px; background: linear-gradient(135deg, var(--teal), var(--cyan)); display: grid; place-items: center; color: #fff; font-family: 'Manrope'; font-weight: 700; }
+  .brand-name { font-family: 'Manrope'; font-weight: 600; font-size: 20px; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-size: 14px; font-weight: 600; color: var(--teal); }
+  .nav-links a.active { color: var(--ink); }
+  .nav-cta { border: 1px solid var(--ink); padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Hero (dark) */
+  .dark { background: var(--navy); color: var(--light); }
+  .dark-bordered { border-bottom: 1px solid var(--navy-line); }
+  .hero { padding: 80px 0; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  .hero-left { display: flex; flex-direction: column; gap: 24px; }
+  .eyebrow { color: var(--cyan); }
+  .hero-sub { font-family: 'Manrope'; font-weight: 600; font-size: 20px; line-height: 28px; color: var(--aqua); }
+  .hero-body { color: var(--pale); font-size: 16px; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 8px; }
+  .panel { border-radius: 12px; border: 1px solid var(--navy-line); overflow: hidden; background: var(--navy-2); }
+  .panel-art { aspect-ratio: 600 / 452; background:
+      radial-gradient(circle at 48% 30%, rgba(39,199,217,.55) 0 6px, transparent 7px),
+      radial-gradient(circle at 74% 26%, rgba(131,185,67,.6) 0 5px, transparent 6px),
+      radial-gradient(circle at 34% 24%, rgba(95,217,210,.6) 0 5px, transparent 6px),
+      linear-gradient(160deg, #0f3b4e 0%, #0b2940 45%, #06304a 100%); }
+  .readout { display: flex; justify-content: space-between; align-items: center; background: rgba(11,41,64,.9); border: 1px solid var(--navy-line); border-radius: 6px; padding: 9px 13px; margin-top: 16px; }
+  .readout .mono { color: var(--pale); font-size: 12px; }
+  .readout .mono.c { color: var(--cyan); }
+
+  /* Sections */
+  section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+  section.light { background: var(--light); }
+  section.dark-sec { background: var(--navy); border-color: var(--navy-line); }
+  .sec-head { display: flex; flex-direction: column; gap: 8px; max-width: 672px; margin-bottom: 32px; }
+  .sec-head .mono { color: var(--teal); }
+  .sec-head.on-dark .mono { color: var(--cyan); }
+  .sec-head.on-dark h2 { color: var(--light); }
+  .muted { color: var(--muted); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  .split .stack { display: flex; flex-direction: column; gap: 16px; }
+  .link-arrow { color: var(--teal); font-weight: 600; font-size: 15px; display: inline-flex; gap: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 25px; display: flex; flex-direction: column; gap: 16px; }
+  .card.soft { background: var(--light); }
+  .card .foot { border-top: 1px solid var(--border); padding-top: 21px; margin-top: auto; }
+  .card .tag { color: var(--teal); font-size: 12px; }
+  .card .desc { color: var(--muted); font-size: 14px; line-height: 22px; }
+  .card ul { list-style: none; color: var(--muted); font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .card ul li::before { content: "▸ "; color: var(--teal); }
+
+  .workflow { display: flex; gap: 24px; }
+  .workflow .card { flex: 1; min-width: 0; }
+  .workflow .step { color: var(--teal); display: flex; justify-content: space-between; }
+
+  .deliv { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; }
+  .deliv-list { display: flex; flex-direction: column; gap: 8px; }
+  .deliv-item { background: var(--light); border: 1px solid var(--border); border-radius: 8px; padding: 17px; font-family: 'Manrope'; font-weight: 600; }
+  .deliv-figs { display: flex; gap: 24px; }
+  .fig { flex: 1; background: var(--light); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .fig .img { height: 224px; }
+  .fig .cap { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .fig .cap .mono { color: var(--teal); font-size: 12px; padding-top: 12px; }
+  .fig .cap h3 { color: var(--ink); }
+  .img-topo { background: repeating-radial-gradient(circle at 40% 50%, #cfe8e6 0 2px, #f1f7f6 2px 14px); }
+  .img-3d { background: linear-gradient(160deg, #1d4f5f, #0b2940 60%, #06304a); }
+
+  .research { display: grid; grid-template-columns: 7fr 5fr; gap: 32px; align-items: center; }
+  .research .stack { display: flex; flex-direction: column; gap: 16px; }
+  .research .mono { color: var(--cyan); }
+  .research h2 { color: var(--light); }
+  .research p { color: var(--pale); font-size: 18px; line-height: 28px; }
+  .research-art { border-radius: 12px; border: 1px solid var(--navy-line); height: 288px; background: linear-gradient(160deg, #0f3b4e, #071b2c); }
+
+  .cta { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 49px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .cta .stack { display: flex; flex-direction: column; gap: 8px; max-width: 672px; }
+  .cta-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  /* Free audit */
+  .audit { background: var(--navy); color: var(--light); border-radius: 12px; padding: 49px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; border: 1px solid var(--navy-line); }
+  .audit h2 { color: var(--light); }
+  .audit p { color: var(--pale); }
+  .audit .mono { color: var(--cyan); }
+  .price { font-family: 'Manrope'; font-size: 40px; font-weight: 700; color: var(--aqua); }
+  .audit form { display: flex; flex-direction: column; gap: 12px; }
+  .audit label { font-size: 14px; color: var(--pale); display: flex; flex-direction: column; gap: 6px; }
+  .audit input { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--navy-line); background: var(--navy-2); color: var(--light); font: inherit; }
+  .audit input:focus { outline: 2px solid var(--cyan); border-color: transparent; }
+  .status { font-size: 14px; min-height: 20px; }
+  .status.ok { color: var(--aqua); }
+  .status.err { color: #fca5a5; }
+
+  /* Page hero (light) */
+  .page-hero { padding: 80px 0 64px; background: var(--navy); color: var(--light); }
+  .page-hero .mono { color: var(--cyan); }
+  .page-hero h1 { font-size: 44px; line-height: 52px; margin: 16px 0; }
+  .page-hero p { color: var(--pale); font-size: 18px; max-width: 760px; }
+
+  .partner-card { display: flex; flex-direction: column; gap: 16px; }
+  .avatar { width: 80px; height: 80px; border-radius: 12px; background: var(--light); border: 1px solid var(--border); display: grid; place-items: center; color: var(--muted); font-family: 'Manrope'; font-size: 26px; font-weight: 700; }
+
+  footer { background: var(--navy); color: var(--pale); padding: 64px 0 0; }
+  .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+  footer h3 { font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: .75px; color: var(--cyan); margin-bottom: 16px; font-weight: 600; }
+  footer ul { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  footer a:hover { color: var(--aqua); }
+  .foot-bottom { border-top: 1px solid var(--navy-line); margin-top: 48px; padding: 24px 0; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 960px) {
+    h1 { font-size: 36px; line-height: 44px; }
+    h2 { font-size: 28px; line-height: 36px; }
+    .nav-links { display: none; }
+    .hero-grid, .split, .deliv, .research, .audit, .grid-2, .grid-4, .foot-grid { grid-template-columns: 1fr; }
+    .workflow { flex-direction: column; }
+    .deliv-figs { flex-direction: column; }
+    .cta, .audit { padding: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#home" class="brand">
+      <div class="logo">J</div>
+      <span class="brand-name">JGeoMatrix</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#home" data-link="home">Home</a>
+      <a href="#company" data-link="company">Company</a>
+      <a href="#services" data-link="services">Services</a>
+      <a href="#gis" data-link="gis">Research &amp; Innovation</a>
+      <a href="#audit">Free Audit</a>
+    </nav>
+    <a href="#contact" class="nav-cta">Contact Us</a>
+  </div>
+</header>
+
+<!-- ============================ HOME ============================ -->
+<div id="home" class="page">
+
+  <section class="dark dark-bordered hero">
+    <div class="wrap hero-grid">
+      <div class="panel">
+        <div class="panel-art"></div>
+        <div style="padding:0 0 0;"></div>
+      </div>
+      <div class="hero-left">
+        <div class="mono eyebrow">● GEOSPATIAL TECHNOLOGY | RESEARCH | INNOVATION</div>
+        <h1>Know Your Ground.<br />Decide with Data.</h1>
+        <div class="hero-sub">Transforming Geospatial Data into Meaningful Decisions.</div>
+        <p class="hero-body">JGeoMatrix LLP delivers intelligent geospatial solutions through the integration of GIS, Remote Sensing, Drone Technology and Artificial Intelligence. From accurate land surveys and advanced spatial analytics to intelligent monitoring and research-driven innovation, we help organisations make informed decisions and build a sustainable future.</p>
+        <div class="hero-ctas">
+          <a href="#services" class="btn btn-primary">Explore Our Services</a>
+          <a href="#contact" class="btn btn-outline-light">Discuss Your Project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div class="stack">
+        <div class="mono" style="color:var(--teal)">ABOUT JGEOMATRIX LLP</div>
+        <h2>Turning Spatial Data into<br />Real-World Solutions</h2>
+        <p style="font-size:18px;line-height:28px">At JGeoMatrix LLP, we believe that better decisions begin with better information.</p>
+        <p class="muted">We are an emerging technology-driven enterprise specialising in geospatial services, applied research and innovation. By bringing together GIS, Remote Sensing, Drone Technology, Artificial Intelligence and advanced spatial analytics, we develop reliable, data-driven solutions for complex real-world challenges.</p>
+        <a href="#company" class="link-arrow">Explore Our Company →</a>
+      </div>
+      <div class="panel"><div class="panel-art"></div></div>
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="mono">CAPABILITIES</div>
+        <h2>What We Do</h2>
+        <p class="muted" style="font-size:18px">Integrated geospatial technologies designed to solve real-world challenges.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="foot-row" style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div><div class="mono tag">01 / SPATIAL ANALYTICS</div><h3>GIS &amp; Remote Sensing Services</h3></div>
+          </div>
+          <p class="desc">Transform satellite imagery and spatial datasets into meaningful insights through GIS mapping, image analysis, environmental assessment and spatial modelling.</p>
+          <div class="foot"><a href="#services" class="link-arrow" style="font-size:13px">View Capabilities →</a></div>
+        </article>
+        <article class="card">
+          <div><div class="mono tag">02 / AERIAL MAPPING</div><h3>Drone Survey &amp; Mapping</h3></div>
+          <p class="desc">Capture accurate aerial information using drone technology for land surveying, topographic mapping, terrain modelling and infrastructure monitoring.</p>
+          <div class="foot"><a href="#services" class="link-arrow" style="font-size:13px">View Capabilities →</a></div>
+        </article>
+        <article class="card">
+          <div><div class="mono tag">03 / SKILL DEVELOPMENT</div><h3>Training &amp; Certification Courses</h3></div>
+          <p class="desc">Develop practical skills in geospatial technologies through professional training in GIS, Remote Sensing, Google Earth Engine and related applications.</p>
+          <div class="foot"><a href="#services" class="link-arrow" style="font-size:13px">Explore Training →</a></div>
+        </article>
+        <article class="card">
+          <div><div class="mono tag">04 / APPLIED R&amp;D</div><h3>Research &amp; Innovation</h3></div>
+          <p class="desc">Explore emerging technologies through applied research, sensor integration, hardware prototyping and intelligent monitoring systems.</p>
+          <div class="foot"><a href="#gis" class="link-arrow" style="font-size:13px">Explore Research →</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="mono" style="color:var(--teal)">METHODOLOGY</div>
+        <h2>From Flight to Decision</h2>
+      </div>
+      <div class="workflow">
+        <div class="card soft"><div class="step mono"><span>01 – PLAN</span><span>◎</span></div><p class="desc">Understand project requirements, define the survey scope and prepare the data collection strategy.</p></div>
+        <div class="card soft"><div class="step mono"><span>02 – CAPTURE</span><span>◎</span></div><p class="desc">Collect spatial information using drone surveys, satellite imagery and relevant data sources.</p></div>
+        <div class="card soft"><div class="step mono"><span>03 – PROCESS</span><span>◎</span></div><p class="desc">Process and analyse collected information using GIS, Remote Sensing and AI-based techniques.</p></div>
+        <div class="card soft"><div class="step mono"><span>04 – DELIVER</span><span>◎</span></div><p class="desc">Provide meaningful outputs, including maps, 3D models, spatial datasets and analytical reports.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="mono">INDUSTRIES</div>
+        <h2>Geospatial Solutions Across Multiple Sectors</h2>
+      </div>
+      <div class="grid-4">
+        <div class="card"><h3>Forestry</h3><p class="desc">Boundary mapping, canopy height, vegetation density, fire risk and encroachment monitoring.</p></div>
+        <div class="card"><h3>Agriculture</h3><p class="desc">Crop health, soil assessment, species mapping, yield and biomass estimation.</p></div>
+        <div class="card"><h3>Urban Planning &amp; Smart Cities</h3><p class="desc">GIS surveys, 3D city models, utility mapping and drainage planning.</p></div>
+        <div class="card"><h3>Roads &amp; Highways</h3><p class="desc">Alignment surveys, topographic mapping, right-of-way profiling and progress monitoring.</p></div>
+        <div class="card"><h3>Water Resources &amp; Irrigation</h3><p class="desc">Catchment mapping, bathymetry, water capacity and riverbank erosion analysis.</p></div>
+        <div class="card"><h3>Disaster Risk Management</h3><p class="desc">Hazard assessment, flood monitoring, fire monitoring and damage analysis.</p></div>
+        <div class="card"><h3>Solar, Hydropower &amp; Dams</h3><p class="desc">Land slope profiling, solar panel thermography, siltation and embankment analysis.</p></div>
+        <div class="card"><h3>Construction &amp; Land Development</h3><p class="desc">Topographic surveys, project monitoring, land parcel mapping and encroachment analysis.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="mono" style="color:var(--teal)">OUTPUTS &amp; FORMATS</div>
+        <h2>Turning Data into Actionable Outputs</h2>
+      </div>
+      <div class="deliv">
+        <div class="deliv-list">
+          <div class="deliv-item">Orthomosaic Maps</div>
+          <div class="deliv-item">Digital Elevation Models (DEM)</div>
+          <div class="deliv-item">Digital Surface Models (DSM)</div>
+          <div class="deliv-item">Contour Maps</div>
+          <div class="deliv-item">3D Models</div>
+          <div class="deliv-item">Land Use Maps</div>
+          <div class="deliv-item">NDVI Maps</div>
+        </div>
+        <div class="deliv-figs">
+          <div class="fig">
+            <div class="img img-topo"></div>
+            <div class="cap"><div class="mono">SAMPLE OUTPUT // 2D</div><h3>Orthomosaic &amp; Contour Mapping</h3></div>
+          </div>
+          <div class="fig">
+            <div class="img img-3d"></div>
+            <div class="cap"><div class="mono">SAMPLE OUTPUT // 3D</div><h3>DEM / DSM &amp; 3D Terrain Models</h3></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark dark-sec">
+    <div class="wrap research">
+      <div class="stack">
+        <div class="mono">APPLIED RESEARCH &amp; HARDWARE</div>
+        <h2>Beyond Mapping. Into Innovation.</h2>
+        <p>We explore emerging technologies through applied research, intelligent monitoring systems, sensor integration, hardware prototyping and indigenous technology development.</p>
+        <div><a href="#gis" class="btn btn-primary">Explore Research &amp; Innovation</a></div>
+      </div>
+      <div class="research-art"></div>
+    </div>
+  </section>
+
+  <section class="light" id="contact">
+    <div class="wrap">
+      <div class="cta">
+        <div class="stack">
+          <h2>Have a Project in Mind?</h2>
+          <p class="muted">Tell us about your requirements, the output you need and your project timeline. Let's explore how geospatial technology can help.</p>
+        </div>
+        <div class="cta-btns">
+          <a href="#contact-form" class="btn btn-outline-dark">Get in Touch</a>
+          <a href="#contact-form" class="btn btn-primary">Request a Quote</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="audit">
+    <div class="wrap">
+      <div class="audit">
+        <div>
+          <div class="mono">FREE AUDIT</div>
+          <h2 style="margin:12px 0 16px">Get a Free Geospatial Audit</h2>
+          <p>Share your details and we'll get in touch to review your project data and suggest next steps.</p>
+          <div class="price" style="margin-top:20px">₹1</div>
+          <p style="font-size:14px;margin-top:4px">One-time audit fee, paid securely via Cashfree.</p>
+        </div>
+        <div>
+          <form id="auditForm" novalidate>
+            <label>Name
+              <input type="text" id="name" name="name" required autocomplete="name" />
+            </label>
+            <label>Email
+              <input type="email" id="email" name="email" required autocomplete="email" />
+            </label>
+            <label>Phone
+              <input type="tel" id="phone" name="phone" required autocomplete="tel" />
+            </label>
+            <button type="submit" class="btn btn-primary" id="submitBtn">Submit Details</button>
+            <a id="payBtn" class="btn btn-outline-light" href="https://payments.cashfree.com/forms/getaudit" target="_blank" rel="noopener">Free Audit for ₹1</a>
+            <div id="status" class="status" role="status"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ COMPANY ============================ -->
+<div id="company" class="page">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="mono">COMPANY // JGEOMATRIX LLP</div>
+      <h1>Bringing Technology, Geography and Innovation Together.</h1>
+      <p>An emerging geospatial technology and innovation enterprise based in Puducherry, India.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div><div class="mono" style="color:var(--teal)">ABOUT US</div><h2 style="margin-top:8px">Who We Are</h2></div>
+      <div class="stack">
+        <p>JGeoMatrix LLP is an emerging technology-driven enterprise focused on geospatial services, applied research and innovation.</p>
+        <p class="muted">We bring together Geographic Information Systems (GIS), Remote Sensing, Drone Technology, Artificial Intelligence and advanced spatial analytics to develop accurate, reliable and data-driven solutions.</p>
+        <p class="muted">Our approach goes beyond collecting geographical information. We focus on transforming spatial data into meaningful insights that support planning, monitoring, infrastructure development and resource management.</p>
+        <p class="muted">By combining scientific expertise with modern technological capabilities, we aim to address practical challenges across government, industry, environmental management and research.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="wrap grid-2" style="gap:32px">
+      <div class="card"><h2>Our Vision</h2><p>To become a leading geospatial technology and innovation company delivering intelligent, sustainable and technology-driven solutions through the integration of GIS, Remote Sensing, Drone Technology and Artificial Intelligence.</p><p class="muted">We envision a future where reliable spatial information and emerging technologies empower organisations to make smarter decisions, manage resources responsibly and build a more sustainable world.</p></div>
+      <div class="card"><h2>Our Mission</h2><p class="muted">Five commitments that guide our work.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><div class="mono" style="color:var(--teal)">MISSION</div><h2>Our Mission</h2></div>
+      <div class="grid-2">
+        <article class="card"><div class="mono tag">01</div><h3>Delivering Reliable Solutions</h3><p class="desc">Providing accurate, reliable and innovative geospatial solutions to address practical challenges.</p></article>
+        <article class="card"><div class="mono tag">02</div><h3>Integrating Advanced Technologies</h3><p class="desc">Combining drone technology, satellite imagery, GIS and AI to strengthen spatial intelligence and monitoring capabilities.</p></article>
+        <article class="card"><div class="mono tag">03</div><h3>Supporting Organisations</h3><p class="desc">Providing technology-driven solutions and consultancy to government departments, industries and research institutions.</p></article>
+        <article class="card"><div class="mono tag">04</div><h3>Building Technical Skills</h3><p class="desc">Promoting professional education and skill development in GIS, Remote Sensing and emerging geospatial technologies.</p></article>
+        <article class="card" style="grid-column: 1 / -1"><div class="mono tag">05</div><h3>Advancing Research and Innovation</h3><p class="desc">Undertaking applied research, indigenous technology development and intelligent monitoring hardware solutions.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="mono" style="color:var(--teal)">04 / LEADERSHIP</div>
+        <h2>Managing Partners</h2>
+        <p class="muted">Leadership profiles will be updated with verified managing partner credentials.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card partner-card">
+          <div style="display:flex;gap:16px;align-items:center"><div class="avatar">1</div><div><h3>Managing Partner</h3><div class="muted" style="font-size:14px">GIS &amp; Geospatial Expertise</div></div></div>
+          <div class="desc"><strong>Educational Qualifications</strong><br />Details to be provided.</div>
+          <div class="desc"><strong>Areas of Expertise</strong><br />GIS, Remote Sensing, Spatial Analytics &amp; Applied Research.</div>
+          <div class="desc"><strong>Professional Biography</strong><br />Official partner biography will be published upon confirmation.</div>
+        </article>
+        <article class="card partner-card">
+          <div style="display:flex;gap:16px;align-items:center"><div class="avatar">2</div><div><h3>Managing Partner</h3><div class="muted" style="font-size:14px">Drone &amp; Surveying Expertise</div></div></div>
+          <div class="desc"><strong>Educational Qualifications</strong><br />Details to be provided.</div>
+          <div class="desc"><strong>Areas of Expertise</strong><br />Drone Technology, Topographic Surveying &amp; System Integration.</div>
+          <div class="desc"><strong>Professional Biography</strong><br />Official partner biography will be published upon confirmation.</div>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ SERVICES ============================ -->
+<div id="services" class="page">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="mono">SERVICES // JGEOMATRIX LLP</div>
+      <h1>Geospatial Services &amp; Technical Capabilities</h1>
+      <p>Integrated GIS, Remote Sensing, Drone Surveying, and professional geospatial training designed for infrastructure, environmental, and research organisations.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap grid-4" style="grid-template-columns:repeat(3,1fr)">
+      <article class="card">
+        <div class="mono tag">CATEGORY 01</div>
+        <h2 style="font-size:28px;line-height:36px">GIS &amp; Remote Sensing Services</h2>
+        <p class="desc">Transform satellite imagery and spatial datasets into meaningful insights through GIS mapping, land use analysis, change detection, and terrain modelling.</p>
+        <ul><li>GIS Mapping &amp; Spatial Analysis</li><li>Satellite Image Processing</li><li>Land Use &amp; Land Cover Mapping</li><li>Environmental &amp; Hydrological Modelling</li></ul>
+        <div class="foot"><a href="#gis" class="link-arrow" style="font-size:13px">Explore Details →</a></div>
+      </article>
+      <article class="card">
+        <div class="mono tag">CATEGORY 02</div>
+        <h2 style="font-size:28px;line-height:36px">Drone Survey &amp; Mapping</h2>
+        <p class="desc">Capture detailed aerial information using drone-based surveying approaches to generate orthomosaics, elevation models, and 3D terrain outputs.</p>
+        <ul><li>Aerial &amp; Topographic Surveying</li><li>Land Parcel Mapping</li><li>LiDAR &amp; Multispectral Mapping</li><li>3D Terrain Modelling</li></ul>
+        <div class="foot"><a href="#services" class="link-arrow" style="font-size:13px">Explore Details →</a></div>
+      </article>
+      <article class="card">
+        <div class="mono tag">CATEGORY 03</div>
+        <h2 style="font-size:28px;line-height:36px">Training &amp; Certification Courses</h2>
+        <p class="desc">Build practical geospatial skills through structured technical training in GIS, Remote Sensing, Google Earth Engine, and drone mapping applications.</p>
+        <ul><li>Geographic Information Systems &amp; Remote Sensing</li><li>QGIS &amp; ArcGIS</li><li>Google Earth Engine</li><li>Drone Mapping Applications</li></ul>
+        <div class="foot"><a href="#services" class="link-arrow" style="font-size:13px">Explore Training →</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="wrap cta">
+      <div class="stack"><h2>Have a Project in Mind?</h2><p class="muted">Tell us about your requirements, the output you need and your project timeline.</p></div>
+      <div class="cta-btns"><a href="#contact" class="btn btn-primary">Request a Quote</a></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ GIS & REMOTE SENSING ============================ -->
+<div id="gis" class="page">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="mono">GIS &amp; REMOTE SENSING</div>
+      <h1>Understanding the Earth Through Spatial Intelligence.</h1>
+      <p>Geographic Information Systems and Remote Sensing provide powerful ways to understand, analyse and monitor our surroundings. At JGeoMatrix, we transform geographical information, satellite imagery and spatial datasets into meaningful insights that support planning, resource management and informed decision-making.</p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><div class="mono" style="color:var(--teal)">CAPABILITIES &amp; DELIVERABLES</div><h2>Core GIS &amp; Remote Sensing Capabilities</h2></div>
+      <div class="grid-2">
+        <article class="card"><h3>GIS Mapping &amp; Spatial Analysis</h3><p class="desc">Spatial analysis supporting planning, monitoring and resource management.</p></article>
+        <article class="card"><h3>Satellite Image Processing</h3><p class="desc">Processing and interpreting satellite imagery for decision-making.</p></article>
+        <article class="card"><h3>Land Use &amp; Land Cover Mapping</h3><p class="desc">Classifying and mapping land use and land cover over time.</p></article>
+        <article class="card"><h3>Environmental &amp; Hydrological Modelling</h3><p class="desc">Modelling environmental and water-related processes.</p></article>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ CONTACT FORM ============================ -->
+<section id="contact-form" style="display:none"></section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px">
+          <div class="logo">J</div>
+          <span class="brand-name" style="color:var(--light)">JGeoMatrix LLP</span>
+        </div>
+        <p style="font-size:14px">"Know Your Ground. Decide with Data."</p>
+        <p style="font-size:14px;margin-top:8px">Delivering technology-driven geospatial solutions through GIS, Remote Sensing, Drone Technology and AI-powered spatial analytics.</p>
+      </div>
+      <div>
+        <h3>QUICK LINKS</h3>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#company">About Us</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#gis">Research &amp; Innovation</a></li>
+          <li><a href="#contact">Careers</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>OUR SERVICES</h3>
+        <ul>
+          <li><a href="#services">GIS &amp; Remote Sensing</a></li>
+          <li><a href="#services">Drone Survey &amp; Mapping</a></li>
+          <li><a href="#services">Training &amp; Certification</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>CONTACT</h3>
+        <ul>
+          <li>9944767197</li>
+          <li>geomaticsj@gmail.com</li>
+          <li>Puducherry, India</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© JGeoMatrix LLP. All rights reserved.</span>
+      <span>Built with geospatial precision</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNQwU3njJ9-MzV0v_dTX3MqmbazxdugrHgw0D22oFQrb4dyj6PQ22akJryxUp2o53qRw/exec";
+
+  const pages = ["home", "company", "services", "gis"];
+
+  function showPage() {
+    const hash = (location.hash || "#home").slice(1);
+    const target = pages.includes(hash) ? hash : (document.getElementById(hash) ? null : "home");
+    if (target) {
+      pages.forEach(id => document.getElementById(id).classList.toggle("active", id === target));
+      document.querySelectorAll(".nav-links a[data-link]").forEach(a =>
+        a.classList.toggle("active", a.dataset.link === target));
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else {
+      // In-page anchor (e.g. #audit, #contact): make sure Home is visible.
+      if (!document.getElementById("home").classList.contains("active")) {
+        pages.forEach(id => document.getElementById(id).classList.toggle("active", id === "home"));
+      }
+      const el = document.getElementById(hash);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+  window.addEventListener("hashchange", showPage);
+  showPage();
+
+  const form = document.getElementById("auditForm");
+  const statusEl = document.getElementById("status");
+  const submitBtn = document.getElementById("submitBtn");
+
+  function showSuccess() {
+    statusEl.className = "status ok";
+    statusEl.textContent = "Thank you! Your details have been submitted.";
+    form.reset();
+    submitBtn.disabled = false;
+  }
+
+  function showError() {
+    statusEl.className = "status err";
+    statusEl.textContent = "Something went wrong. Please try again.";
+    submitBtn.disabled = false;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    if (!name || !email || !phone) {
+      statusEl.className = "status err";
+      statusEl.textContent = "Please fill in name, email and phone.";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    statusEl.className = "status";
+    statusEl.textContent = "Submitting…";
+
+    const url = SCRIPT_URL + "?" + new URLSearchParams({ name, email, phone });
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(() => showSuccess())
+      .catch(() => showError());
+  });
+</script>
+</body>
+</html>
